@@ -38,12 +38,15 @@ Adding one empty function to each of 8 .py files gives communities 88 to 99 (now
 
 **Why the noise check matters.** Graphify is deterministic: the same commit gives the same graph. But one empty function, which adds one node and one edge, moved the community count of this repo anywhere from 88 to 99. Here, 3 of the 5 community moves and 4 of the 5 cohesion moves are no bigger than that. A plain trend chart would show them as changes in the architecture.
 
-The same check on two other repos:
+The same check on three other repos:
 
 | repo | communities now | with one empty function added |
 |---|---|---|
+| Graphify-Labs/graphify, 0.9.140 | 1,529 | 1,491 to 1,529 |
 | spf13/cobra (Go) | 53 | 40 to 54 |
 | encode/httpx (Python) | 184 | 152 to 184 |
+
+On Graphify's own last six commits the community count goes from 1,491 to 1,529. That looks like growth, but it is no bigger than what one empty function does.
 
 Nodes, edges and god-node degrees do follow the code, so those are the lines worth charting.
 
@@ -62,7 +65,7 @@ On three commits, the counts, mean cohesion and top 10 god nodes match Graphify'
 
 ## Limits
 
-- Tested on two Python repos and one Go repo.
+- Tested on three Python repos and one Go repo. The Graphify run used 6 probes, the others 8.
 - The band comes from 8 probes on the newest commit, so it is a minimum. More probes (`-noise 20`) can widen it.
 - Each commit is a full build, about 9 seconds here, so a big repo will be slow.
 - The single cohesion number is a plain mean over communities of three or more nodes. Graphify itself reports cohesion per community.
