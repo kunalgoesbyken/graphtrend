@@ -2,6 +2,10 @@
 
 Shows how a repo's [Graphify](https://graphify.com) graph changed over the last N commits, and marks which changes are just noise.
 
+![graphtrend running](demo.gif)
+
+Replay of a real run with the waiting time cut. [Video with pause](demo.mp4).
+
 It is a working take on Graphify issue [#3182](https://github.com/Graphify-Labs/graphify/issues/3182), "Graph health trend over time". An independent project, not made by Graphify.
 
 ```
