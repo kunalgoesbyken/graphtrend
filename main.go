@@ -49,8 +49,8 @@ func committedGraph(repo, sha string) (string, bool, error) {
 	return data, true, err
 }
 
-func builtGraph(repo, graphify, work, sha, tag string, edit func(dir string) error) (string, error) {
-	dir := filepath.Join(work, sha[:12]+tag)
+func builtGraph(repo, name, graphify, work, sha, tag string, edit func(dir string) error) (string, error) {
+	dir := filepath.Join(work, sha[:12]+tag, name)
 	if _, err := git(repo, "worktree", "add", "--detach", dir, sha); err != nil {
 		return "", err
 	}
@@ -78,7 +78,7 @@ func builtGraph(repo, graphify, work, sha, tag string, edit func(dir string) err
 	return string(data), err
 }
 
-func collect(repo, graphify, work string, n int) ([]row, error) {
+func collect(repo, name, graphify, work string, n int) ([]row, error) {
 	out, err := git(repo, "log", "--first-parent", "-n", strconv.Itoa(n), "--format=%H%x09%s")
 	if err != nil {
 		return nil, err
@@ -94,7 +94,7 @@ func collect(repo, graphify, work string, n int) ([]row, error) {
 		r.source = "committed"
 		if !found && err == nil {
 			r.source = "built"
-			if data, err = builtGraph(repo, graphify, work, r.sha, "", nil); err != nil {
+			if data, err = builtGraph(repo, name, graphify, work, r.sha, "", nil); err != nil {
 				err = fmt.Errorf("no graph.json, build failed: %w", err)
 			}
 		}
@@ -258,6 +258,11 @@ func main() {
 		fmt.Fprintf(os.Stderr, "-n must be 1..%d\n", maxCommits)
 		os.Exit(2)
 	}
+	abs, err := filepath.Abs(*repo)
+	if err != nil {
+		fatal(err)
+	}
+	name := filepath.Base(abs)
 	work, err := os.MkdirTemp("", "graphtrend-")
 	if err != nil {
 		fatal(err)
@@ -268,15 +273,15 @@ func main() {
 		os.RemoveAll(work)
 		fatal(err)
 	}
-	rows, err := collect(src, *graphify, work, *n)
+	rows, err := collect(src, name, *graphify, work, *n)
 	if err != nil {
 		os.RemoveAll(work)
 		fatal(err)
 	}
 	var spread map[string]float64
 	note := ""
-	if last := rows[len(rows)-1]; *noise > 0 && last.m != nil && last.source == "built" {
-		spread, note = noiseSpread(src, *graphify, work, last, *noise)
+	if last := rows[len(rows)-1]; *noise > 0 && last.m != nil {
+		spread, note = noiseSpread(src, name, *graphify, work, last, *noise)
 	}
 	render(rows, spread)
 	if note != "" {

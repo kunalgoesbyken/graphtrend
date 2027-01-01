@@ -9,7 +9,7 @@ import (
 
 var probes = map[string]string{".py": "\n\ndef graphtrend_probe():\n    return None\n", ".go": "\n\nfunc graphtrendProbe() {}\n"}
 
-func noiseSpread(repo, graphify, work string, last row, k int) (map[string]float64, string) {
+func noiseSpread(repo, name, graphify, work string, last row, k int) (map[string]float64, string) {
 	listing, err := git(repo, "ls-tree", "-r", "--name-only", last.sha)
 	if err != nil {
 		return nil, "noise check failed: " + err.Error()
@@ -28,8 +28,8 @@ func noiseSpread(repo, graphify, work string, last row, k int) (map[string]float
 	if len(files) == 0 {
 		return nil, "noise check skipped: no .py or .go files to add a probe function to"
 	}
-	base := last.m
-	lo, hi := [2]float64{float64(base.Communities), base.Cohesion}, [2]float64{float64(base.Communities), base.Cohesion}
+	var base *metrics
+	var lo, hi [2]float64
 	spread, identical := map[string]float64{}, true
 	for i := 0; i <= k; i++ {
 		var edit func(string) error
@@ -45,7 +45,7 @@ func noiseSpread(repo, graphify, work string, last row, k int) (map[string]float
 				return err
 			}
 		}
-		data, err := builtGraph(repo, graphify, work, last.sha, fmt.Sprintf("-noise%d", i), edit)
+		data, err := builtGraph(repo, name, graphify, work, last.sha, fmt.Sprintf("-noise%d", i), edit)
 		var m *metrics
 		if err == nil {
 			m, err = parseGraph([]byte(data))
@@ -54,8 +54,11 @@ func noiseSpread(repo, graphify, work string, last row, k int) (map[string]float
 			return nil, "noise check failed: " + err.Error()
 		}
 		if i == 0 {
-			cn, ce := churn(base, m)
-			identical = cn+ce == 0 && m.Communities == base.Communities && m.Cohesion == base.Cohesion
+			cn, ce := churn(last.m, m)
+			identical = cn+ce == 0 && m.Communities == last.m.Communities && m.Cohesion == last.m.Cohesion
+			base = m
+			lo = [2]float64{float64(base.Communities), base.Cohesion}
+			hi = lo
 			continue
 		}
 		for j, v := range [2]float64{float64(m.Communities), m.Cohesion} {

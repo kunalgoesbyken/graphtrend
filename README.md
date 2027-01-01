@@ -38,7 +38,18 @@ Adding one empty function to each of 8 .py files gives communities 88 to 99 (now
 
 **Why the noise check matters.** Graphify is deterministic: the same commit gives the same graph. But one empty function, which adds one node and one edge, moved the community count of this repo anywhere from 88 to 99. Here, 3 of the 5 community moves and 4 of the 5 cohesion moves are no bigger than that. A plain trend chart would show them as changes in the architecture.
 
+The same check on two other repos:
+
+| repo | communities now | with one empty function added |
+|---|---|---|
+| spf13/cobra (Go) | 53 | 40 to 54 |
+| encode/httpx (Python) | 184 | 152 to 184 |
+
 Nodes, edges and god-node degrees do follow the code, so those are the lines worth charting.
+
+## Found along the way
+
+Graphify names Go symbols after the folder they sit in, and for files in the repo root that is the name of the clone. Clone [spf13/cobra](https://github.com/spf13/cobra) into `aaa` and into `bbb`, run `graphify update .` in both, and 180 of 948 node IDs differ (0.9.140). A committed graph would change between two people, or between a clone and a git worktree. `graphtrend` builds every commit in a folder with the same name to avoid it.
 
 ## How it works
 
@@ -51,7 +62,7 @@ On three commits, the counts, mean cohesion and top 10 god nodes match Graphify'
 
 ## Limits
 
-- Tested on one Python repo. The `.go` probe exists but has not been run on a Go project.
+- Tested on two Python repos and one Go repo.
 - The band comes from 8 probes on the newest commit, so it is a minimum. More probes (`-noise 20`) can widen it.
 - Each commit is a full build, about 9 seconds here, so a big repo will be slow.
 - The single cohesion number is a plain mean over communities of three or more nodes. Graphify itself reports cohesion per community.
